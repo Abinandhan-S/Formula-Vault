@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -12,9 +12,12 @@ import {
   Trash2,
   Save,
   Delete,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 type ButtonConfig = {
   value: string;
@@ -29,6 +32,8 @@ export function FormulaVault() {
   const [history, setHistory] = useState<string[]>([]);
   const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
+  const [cursorPosition, setCursorPosition] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -62,16 +67,39 @@ export function FormulaVault() {
     }
   }, [history, isMounted, toast]);
 
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.setSelectionRange(cursorPosition, cursorPosition);
+      inputRef.current.focus();
+    }
+  }, [expression, cursorPosition]);
+
   const handlePress = (value: string) => {
     if (value === "C") {
       setExpression("");
       setResult("");
+      setCursorPosition(0);
     } else if (value === "DEL") {
-      setExpression((prev) => prev.slice(0, -1));
+      if (expression.length > 0 && cursorPosition > 0) {
+        const newExpression =
+          expression.slice(0, cursorPosition - 1) +
+          expression.slice(cursorPosition);
+        setExpression(newExpression);
+        setCursorPosition(cursorPosition - 1);
+      }
     } else if (value === "=") {
       calculate();
+    } else if (value === "LEFT") {
+        setCursorPosition((prev) => Math.max(0, prev - 1));
+    } else if (value === "RIGHT") {
+        setCursorPosition((prev) => Math.min(expression.length, prev + 1));
     } else {
-      setExpression((prev) => prev + value);
+      const newExpression =
+        expression.slice(0, cursorPosition) +
+        value +
+        expression.slice(cursorPosition);
+      setExpression(newExpression);
+      setCursorPosition(cursorPosition + value.length);
     }
   };
 
@@ -129,6 +157,7 @@ export function FormulaVault() {
 
   const recallFormula = (formula: string) => {
     setExpression(formula);
+    setCursorPosition(formula.length);
     setResult("");
   };
 
@@ -155,6 +184,11 @@ export function FormulaVault() {
     { value: "=", label: "=", className: "bg-accent text-accent-foreground hover:bg-accent/90" },
   ];
 
+  const navigationButtons: ButtonConfig[] = [
+    { value: "LEFT", label: <ChevronLeft />, className: "bg-muted hover:bg-muted/80" },
+    { value: "RIGHT", label: <ChevronRight />, className: "bg-muted hover:bg-muted/80" },
+  ]
+
   return (
     <div className="w-full max-w-sm mx-auto flex flex-col gap-4">
       <Card className="rounded-xl shadow-2xl border-2">
@@ -163,7 +197,25 @@ export function FormulaVault() {
         </CardHeader>
         <CardContent className="p-4 pt-0">
           <div className="bg-muted rounded-lg p-4 mb-4 text-right space-y-1 overflow-hidden">
-            <div className="text-muted-foreground text-xl h-7 overflow-x-auto text-right" dir="ltr">{expression || "0"}</div>
+            <Input
+              ref={inputRef}
+              value={expression || "0"}
+              onChange={(e) => {
+                const newExpression = e.target.value === '0' && expression === '' ? '' : e.target.value;
+                setExpression(newExpression);
+              }}
+              onFocus={(e) => {
+                if(e.target.value === '0') {
+                  setExpression('');
+                  setCursorPosition(0);
+                } else {
+                  setCursorPosition(e.target.selectionStart || 0);
+                }
+              }}
+              onSelect={(e) => setCursorPosition((e.target as HTMLInputElement).selectionStart || 0)}
+              className="text-muted-foreground text-xl h-7 overflow-x-auto text-right bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0 p-0"
+              dir="ltr"
+            />
             <div className="text-foreground text-4xl font-bold h-12 overflow-x-auto text-right" dir="ltr">{result}</div>
           </div>
           <div className="grid grid-cols-4 gap-2">
@@ -174,6 +226,21 @@ export function FormulaVault() {
                 className={cn(
                   "h-16 text-2xl font-semibold rounded-lg shadow-md active:scale-95 transition-transform",
                   !btn.className && "bg-secondary hover:bg-secondary/80",
+                  btn.className
+                )}
+                aria-label={typeof btn.label === 'string' ? btn.label : btn.value}
+              >
+                {btn.label}
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+             {navigationButtons.map((btn) => (
+              <Button
+                key={btn.value}
+                onClick={() => handlePress(btn.value)}
+                className={cn(
+                  "h-12 text-2xl font-semibold rounded-lg shadow-md active:scale-95 transition-transform",
                   btn.className
                 )}
                 aria-label={typeof btn.label === 'string' ? btn.label : btn.value}
