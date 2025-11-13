@@ -225,7 +225,7 @@ export function FormulaVault() {
                 onClick={() => handlePress(btn.value)}
                 className={cn(
                   "h-16 text-2xl font-semibold rounded-lg shadow-md active:scale-95 transition-transform",
-                  !btn.className && "bg-secondary hover:bg-secondary/80 text-secondary-foreground",
+                  !btn.className && "bg-secondary hover:bg-secondary/80 text-foreground",
                   btn.className
                 )}
                 aria-label={typeof btn.label === 'string' ? btn.label : btn.value}
