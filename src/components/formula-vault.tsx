@@ -163,8 +163,8 @@ export function FormulaVault() {
 
   const buttonConfig: ButtonConfig[] = [
     { value: "C", label: "C", className: "bg-muted hover:bg-muted/80 text-destructive" },
-    { value: "(", label: "(", className: "bg-muted hover:bg-muted/80" },
-    { value: ")", label: ")", className: "bg-muted hover:bg-muted/80" },
+    { value: "(", label: "(", className: "bg-muted hover:bg-muted/80 text-foreground" },
+    { value: ")", label: ")", className: "bg-muted hover:bg-muted/80 text-foreground" },
     { value: "/", label: <Divide />, className: "bg-primary text-primary-foreground hover:bg-primary/90" },
     { value: "7", label: "7" },
     { value: "8", label: "8" },
@@ -178,15 +178,15 @@ export function FormulaVault() {
     { value: "2", label: "2" },
     { value: "3", label: "3" },
     { value: "+", label: <Plus />, className: "bg-primary text-primary-foreground hover:bg-primary/90" },
-    { value: "DEL", label: <Delete />, className: "bg-muted hover:bg-muted/80" },
+    { value: "DEL", label: <Delete />, className: "bg-muted hover:bg-muted/80 text-foreground" },
     { value: "0", label: "0" },
     { value: ".", label: "." },
     { value: "=", label: "=", className: "bg-accent text-accent-foreground hover:bg-accent/90" },
   ];
 
   const navigationButtons: ButtonConfig[] = [
-    { value: "LEFT", label: <ChevronLeft />, className: "bg-muted hover:bg-muted/80" },
-    { value: "RIGHT", label: <ChevronRight />, className: "bg-muted hover:bg-muted/80" },
+    { value: "LEFT", label: <ChevronLeft />, className: "bg-muted hover:bg-muted/80 text-foreground" },
+    { value: "RIGHT", label: <ChevronRight />, className: "bg-muted hover:bg-muted/80 text-foreground" },
   ]
 
   return (
@@ -225,7 +225,7 @@ export function FormulaVault() {
                 onClick={() => handlePress(btn.value)}
                 className={cn(
                   "h-16 text-2xl font-semibold rounded-lg shadow-md active:scale-95 transition-transform",
-                  !btn.className && "bg-secondary hover:bg-secondary/80",
+                  !btn.className && "bg-secondary hover:bg-secondary/80 text-secondary-foreground",
                   btn.className
                 )}
                 aria-label={typeof btn.label === 'string' ? btn.label : btn.value}
